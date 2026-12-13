@@ -1,1 +1,1 @@
-![rqt graph](media/Screenshot from 2026-12-13 10-17-46.png)
+![rqt graph](media/Screenshot%20from%202026-12-13%2010-17-46.png)
