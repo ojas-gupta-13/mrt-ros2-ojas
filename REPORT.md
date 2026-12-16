@@ -1,6 +1,77 @@
 TASK-1:
 ![rqt graph](media/Screenshot%20from%202026-12-13%2010-17-46.png)
 
+TASK-2:
+1. [teleop node] --(topic: cmd_vel, type: Twist)--> [ parameter_bridge node in the ros_gz_bridge package ] --(gz topic: cmd_vel, type: Twist)-->
+[DiffDrive  plugin ] --> wheels spin
+
+The teleop node publishes to cmd_vel topic which has linear and angular velocity vectors in its msg. The bridge node translates the ros2 twist msg to gazebo type twist which publishes this to the cmd_vel (gazebo topic). Then the DiffDrive subscribes to cmd_vel and does calculations to spin wheels according to the sent velocities.
+
+2. The DiffDrive plugin listens to the cmd_vel topic (Gazebo one) and calculates how to spin each wheel according to the Twist message.
+
+3. bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        arguments=[
+            '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
+            '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+            '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock'
+        ],
+        output='screen'
+    )
+So you make an object "Bridge" which is a node of the above Class.
+Next the translation channels that are turned on are:
+(i) From cmd_vel (ROS topic) to cmd_vel (Gazebo Topic), and the message types are the Twist types of both softwares respectively.
+(ii) From odom (Gazebo topic) to odom (ROS topic), and the message types are the Odometer types of both the softwares respectively.
+(iii) From clock (Gazebo topic) to clock (ROS topic), and the message types are the Clock types of both the softwares respectively.
+
+4. robot_state_publisher takes the URDF file and makes the 3D model based on the given information (It spawns the rover). It also tracks the joints, so when you rotate the wheels using joint_state_publisher, it changes the position of the wheels, calculates the 3D coordinates of every point and then sends it to Rviz.
+
+5. How the Gazebo clock works is that, its time is not related with real world time in any way. It calculates the physical quantities for everything in a world at discrete time steps, and then once all the calculations are done for one time stamp, it moves to the next one. So basically, the simulation time depends on how many calculations (how heavy the world is) and how fast your computer can do them. Hence it won't match with the normal computer clock that ROS2 normally uses, and thus if use_sim_time is not turned on, there will basically be no coordination between ROS2 and gazebo, and nothing will work.
+
+ros2 topc list:
+/clock
+/cmd_vel
+/joint_states
+/odom
+/parameter_events
+/robot_description
+/rosout
+/tf
+/tf_static
+
+gz topic -1:
+/clock
+/cmd_vel
+/gazebo/resource_paths
+/gui/camera/pose
+/gui/currently_tracked
+/gui/track
+/model/rover/tf
+/odom
+/stats
+/world/empty/clock
+/world/empty/dynamic_pose/info
+/world/empty/pose/info
+/world/empty/scene/deletion
+/world/empty/scene/info
+/world/empty/state
+/world/empty/stats
+/model/rover/enable
+/world/empty/light_config
+/world/empty/material_color
+
+The three topics, /clock, /cmd_vel, and /odom exist on both sides because as mentioned above, they talk to each other via the Bridge, between ROS 2 and Gazebo.
+
+![RQT_graph](media/task2_rqt.png)
+
+Link for video : https://drive.google.com/file/d/1v4SD3jSbzkHftYs-DLmUo_by8yXdhoXP/view?usp=sharing
+
+
+
+
+
+
 
 TASK-3:
 

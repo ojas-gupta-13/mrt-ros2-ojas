@@ -25,7 +25,9 @@ setup(
     entry_points={
         'console_scripts': [
         'health_node = rover_brain.health_node:main',
-        'mode_server = rover_brain.mode_server:main'
+        'mode_server = rover_brain.mode_server:main',
+        'counter_pub = rover_brain.counter_pub:main',
+        'counter_sub = rover_brain.counter_sub:main'
         ],
     },
 )
