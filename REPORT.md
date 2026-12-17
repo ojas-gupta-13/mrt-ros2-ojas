@@ -79,3 +79,22 @@ C1) ![drawing](media/C1drawing.jpeg)
 Explanation: The executor can handle only one task at a time. When its running the callback- on_set_mode(), the executor is completely occupied by it, so when it is asked to process a service response from self_check, it is not able to, because on_set_mode hasnt ended yet, but for that to end, it has to process the service response. Hence it gets locked, and gets stuck.
 
 To solve this, instead of a health_check service, I replaced it with a topic, so the mode_server gets a bool value every 0.1 seconds, and then the on_set_mode callback takes action based on the last received bool value. However, the information received is slightly stale in this method.
+
+
+C2) 
+ Result- Exact same as expected results in the given table.
+  TERMINAL IMAGES:
+  
+  ![screenshot_1](media/IMG_0859.jpeg)
+  ![screenshot_2](media/IMG_0860.jpeg)
+  ![screenshot_3](media/IMG_0861.jpeg)
+  ![screenshot_4](media/IMG_0862.jpeg)
+  ![screenshot_5](media/IMG_0863.jpeg)
+  ![screenshot_6](media/IMG_0864.jpeg)
+  
+  
+  
+C3) 
+  The reason why the 10% packet loss wasnt working was cuz the computer transfers the data directly through shared memory, instead of ever passing through the network.
+  
+
