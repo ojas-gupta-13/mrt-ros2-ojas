@@ -27,7 +27,8 @@ setup(
     entry_points={
         'console_scripts': [
         'battery_publisher = rover_basics.battery_node:main',
-        'mode_server = rover_basics.mode_server:main'
+        'mode_server = rover_basics.mode_server:main',
+        'waypoint_driver = rover_basics.waypoint_driver:main'
         ],
     },
 )

@@ -129,5 +129,11 @@ Cause: In the launch file, in health_monitor, parameters=[{'use_sim_time': True}
 Fix: Delete that line.
 
 
+C5)
+Video Link: https://drive.google.com/file/d/1s0-7_DVhU3KFKH6559y7SW6J79k1SZq4/view?usp=sharing
+
+According to the logs, the coordinates and yaw seems correct for a square, but idk why when its simulating, it doesnt form a perfect square. I asked AI, it told me some things to do, and it improved with that, but still not a square.
+
+
   
 
