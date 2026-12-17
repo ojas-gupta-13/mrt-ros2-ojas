@@ -29,7 +29,7 @@ Next the translation channels that are turned on are:
 
 5. How the Gazebo clock works is that, its time is not related with real world time in any way. It calculates the physical quantities for everything in a world at discrete time steps, and then once all the calculations are done for one time stamp, it moves to the next one. So basically, the simulation time depends on how many calculations (how heavy the world is) and how fast your computer can do them. Hence it won't match with the normal computer clock that ROS2 normally uses, and thus if use_sim_time is not turned on, there will basically be no coordination between ROS2 and gazebo, and nothing will work.
 
-ros2 topc list:
+ros2 topic list:
 /clock
 /cmd_vel
 /joint_states
@@ -96,5 +96,38 @@ C2)
   
 C3) 
   The reason why the 10% packet loss wasnt working was cuz the computer transfers the data directly through shared memory, instead of ever passing through the network.
+  
+  
+C4) 
+BUG 1: 
+Symptom: When I ran the launch command, the terminal said: [battery_sensor-1] [WARN] [1797527433.722158985] [battery_sensor]: New subscription discovered on topic 'battery', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY
+[health_monitor-2] [WARN] [1797527433.723540762] [health_monitor]: New publisher discovered on topic 'battery', offering incompatible QoS. No messages will be received from it. Last incompatible policy: RELIABILITY
+
+Command: ros2 topic info /battery -v
+
+Cause: The publisher (battery_sensor) had BEST_EFFORT mode, while the subscriber (health_monitor) had RELIABLE mode. This configuration is not compatible, because if the publisher itself cant guarantee message transmission, then how can the subscriber guarantee message transmission? 
+
+Fix: Change the battery_sensors mode to RELIABLE.
+
+BUG 2:
+Symptom: ros2 topic info /health_status -v showed no subscriber (except for debug nodes).
+
+Command: rqt_graph and ros2 topic list
+
+Cause: In the launch file, for speed_limiter, namespace='rover' was set, which meant that all topics called in it were actually named /rover/topic instead of just /topic. Thus, the names of the topics mentioned in speed_limiter are not the same topics as those mentioned in fake_operator and health_monitor, and so no messages were being sent through these topics.
+
+Fix: delete the line namespace='rover' from the launch file.
+
+BUG 3:
+Symptom: ros2 topic echo health_status
+ doesnt do anything, and ros2 topic list showed a topic called /clock, but where was it even defined and being used?
+
+Command: rqt_graph showed a /clock topic, with no publisher.
+
+Cause: In the launch file, in health_monitor, parameters=[{'use_sim_time': True}] was present, which doesnt make sense, because we never even defined any separate sim_time or gave /clock any input. So, the node will not even work.
+
+Fix: Delete that line.
+
+
   
 
